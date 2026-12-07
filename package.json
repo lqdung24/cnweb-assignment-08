@@ -1,0 +1,18 @@
+{
+  "name": "rbac-app",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "setup:local": "node scripts/setup-local.js",
+    "db:up": "docker compose up -d mongodb",
+    "db:stop": "docker compose stop mongodb",
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "check": "npm run check --workspace backend",
+    "test": "npm test --workspace backend"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

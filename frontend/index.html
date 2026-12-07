@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Người dùng &amp; Phân quyền</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1/dist/axios.min.js"></script>
+  <style>
+    body { margin: 0; background: #f5f6f8; color: #17212d; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 760px; margin: 64px auto; padding: 24px; background: white; border-radius: 12px; }
+    h1 { font-size: 26px; }
+    button { min-height: 44px; padding: 8px 16px; cursor: pointer; }
+    button:disabled { cursor: wait; }
+    @media (max-width: 768px) { main { margin: 16px; padding: 16px; } h1 { font-size: 22px; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="./config.js"></script>
+  <script>
+    const API_BASE = window.RBAC_CONFIG.apiBase;
+    const api = axios.create({ baseURL: API_BASE, timeout: 10000 });
+    const h = React.createElement;
+
+    function App() {
+      const [status, setStatus] = React.useState("Chưa kiểm tra kết nối backend.");
+      const [isChecking, setIsChecking] = React.useState(false);
+
+      async function checkBackend() {
+        setIsChecking(true);
+        try {
+          if (!API_BASE) {
+            setStatus("Chưa cấu hình địa chỉ backend triển khai.");
+            return;
+          }
+          await api.get(new URL("/health", API_BASE).href);
+          setStatus("Kết nối frontend → backend thành công.");
+        } catch {
+          setStatus("Không kết nối được máy chủ. Kiểm tra backend, mạng hoặc CORS.");
+        } finally {
+          setIsChecking(false);
+        }
+      }
+
+      return h("main", null,
+        h("h1", null, "Quản lý Người dùng & Phân quyền"),
+        h("p", null, "React CDN + Express 5 + MongoDB Atlas"),
+        h("p", null, "Nền tảng quản lý người dùng và phân quyền theo vai trò."),
+        h("p", null, "Chưa triển khai đăng nhập và các chức năng RBAC."),
+        h("p", { role: "status" }, status),
+        h("button", { onClick: checkBackend, disabled: isChecking },
+          isChecking ? "Đang kiểm tra…" : "Kiểm tra backend")
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+  </script>
+</body>
+</html>
