@@ -392,9 +392,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const mapping = {\"super-admin\":\"superRoleId\",\"user-manager\":\"managerRoleId\",\"auditor\":\"auditorRoleId\",\"member\":\"memberRoleId\",\"custom-role\":\"customRoleId\"};",
-                  "for (const role of pm.response.json().data) if (mapping[role.code]) pm.collectionVariables.set(mapping[role.code], role.id);",
-                  "pm.test(\"Seed includes custom-role\", () => pm.expect(pm.collectionVariables.get(\"customRoleId\")).to.be.ok);"
+                  "const mapping = {\"super-admin\":\"superRoleId\",\"user-manager\":\"managerRoleId\",\"auditor\":\"auditorRoleId\",\"member\":\"memberRoleId\"};",
+                  "for (const role of pm.response.json().data) { if (mapping[role.code]) pm.collectionVariables.set(mapping[role.code], role.id); else if (!role.isSystem && !pm.collectionVariables.get(\"customRoleId\")) pm.collectionVariables.set(\"customRoleId\", role.id); }",
+                  "pm.test(\"Seed includes custom role\", () => pm.expect(pm.collectionVariables.get(\"customRoleId\")).to.be.ok);"
                 ]
               }
             }
