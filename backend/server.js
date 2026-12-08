@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
-const { fail, detail, HttpError } = require("./utils/http");
+const { fail, detail } = require("./utils/http");
 
 const app = express();
 
@@ -16,6 +16,11 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "100kb" }));
 
+// Health check cho Render
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", db: mongoose.connection.readyState === 1 ? "connected" : "disconnected" });
+});
+
 // Routes
 app.use("/api/v1", require("./routes/auth"));                // /auth/tokens, /me
 app.use("/api/v1/users", require("./routes/users"));
@@ -27,7 +32,6 @@ app.use((req, res) => fail(res, 404, "ENDPOINT_NOT_FOUND", `Không có endpoint 
 
 // Error handler chung
 app.use((err, req, res, next) => {
-  if (err instanceof HttpError) return fail(res, err.status, err.code, err.message, err.details);
   if (err.type === "entity.parse.failed") return fail(res, 400, "MALFORMED_JSON", "Body không phải JSON hợp lệ.");
   if (err.name === "ValidationError") {
     const details = Object.values(err.errors).map((e) =>
@@ -49,13 +53,17 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = Number(process.env.PORT || 3001);
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
+const HOST = process.env.HOST || "0.0.0.0";
+
+async function start() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
     console.log("Connected to MongoDB");
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
-  })
-  .catch((err) => {
+    app.listen(PORT, HOST, () => console.log(`Server running on http://localhost:${PORT}`));
+  } catch (err) {
     console.error("MongoDB Error:", err.message);
     process.exit(1);
-  });
+  }
+}
+
+start();
