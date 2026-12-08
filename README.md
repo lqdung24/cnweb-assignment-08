@@ -77,3 +77,19 @@ Trạng thái ban đầu chỉ có landing page, không đăng nhập/CRUD.
 Health endpoint ping MongoDB mỗi request và trả `database: "connected"` khi
 thành công. Backend chỉ bắt đầu nghe sau khi kết nối MongoDB thành công.
 Frontend chờ tối đa 90 giây để tính đến cold start của Render Free.
+
+### Địa chỉ đang triển khai
+
+- Landing page: https://b9-rbac.pages.dev
+- API health: https://b9-rbac-api.onrender.com/health
+- Source branch: `feature/rbac-deploy` (không thay đổi `main`).
+- Atlas: project/cluster `b9-rbac`, database `it4409_rbac`.
+- Atlas cho phép outbound Render Singapore `74.220.52.0/24` và
+  `74.220.60.0/24`; các dải này được Render chia sẻ với dịch vụ khác.
+- Cloudflare dùng Direct Upload, không tự deploy theo Git; upload lại
+  `frontend/index.html` và `frontend/config.js` sau khi sửa frontend.
+- Render dùng nguồn Public Git Repository; nếu bản cập nhật chưa tự triển khai,
+  chọn **Manual Deploy → Deploy latest commit**.
+
+Đã kiểm tra nút **Kiểm tra backend** trên landing page nhận được trạng thái
+`Kết nối frontend → backend → database thành công.`
