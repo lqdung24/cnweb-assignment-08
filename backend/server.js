@@ -2,6 +2,7 @@ const path = require("node:path");
 require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 const mongoose = require("mongoose");
 const { createApp } = require("./app");
+const { connectDatabase } = require("./config/database");
 
 async function start() {
   try {
@@ -13,7 +14,7 @@ async function start() {
       || !Number.isInteger(ttl) || ttl < 1) {
       throw new Error("Invalid configuration");
     }
-    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+    await connectDatabase();
     const origins = (process.env.CORS_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean);
     const host = process.env.HOST || "127.0.0.1";
     const app = createApp(origins, async () => {
