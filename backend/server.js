@@ -1,46 +1,61 @@
-const path = require("node:path");
-require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
+require("dotenv").config();
+const express = require("express");
 const mongoose = require("mongoose");
-const { createApp } = require("./app");
-const { connectDatabase } = require("./config/database");
+const cors = require("cors");
+const { fail, detail, HttpError } = require("./utils/http");
 
-async function start() {
-  try {
-    const port = Number(process.env.PORT || 3001);
-    const ttl = Number(process.env.ACCESS_TOKEN_TTL || 3600);
-    if (!process.env.MONGODB_URI || !process.env.JWT_SECRET
-      || process.env.JWT_SECRET.length < 32
-      || !Number.isInteger(port) || port < 1 || port > 65535
-      || !Number.isInteger(ttl) || ttl < 1) {
-      throw new Error("Invalid configuration");
-    }
-    await connectDatabase();
-    const origins = (process.env.CORS_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean);
-    const host = process.env.HOST || "127.0.0.1";
-    const app = createApp(origins, async () => {
-      await mongoose.connection.db.admin().ping();
-    });
-    const server = app.listen(port, host, () => {
-      console.info(`Backend: http://localhost:${port} (MongoDB connected)`);
-    });
-    server.on("error", async () => {
-      console.error("Không mở được cổng backend.");
-      await mongoose.disconnect();
-      process.exitCode = 1;
-    });
-    const stop = () => {
-      server.close(async () => {
-        await mongoose.disconnect();
-        process.exitCode = 0;
-      });
-    };
-    process.once("SIGINT", stop);
-    process.once("SIGTERM", stop);
-  } catch {
-    console.error("Không khởi động được backend. Kiểm tra backend/.env và MongoDB local.");
-    await mongoose.disconnect();
-    process.exitCode = 1;
+const app = express();
+
+// CORS: chỉ cho phép các origin trong danh sách trắng (KHÔNG dùng cors() mở cho mọi origin)
+const allowed = (process.env.CORS_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+app.use(cors({
+  origin: (origin, cb) => cb(null, !origin || allowed.includes(origin)),
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  allowedHeaders: ["Authorization", "Content-Type"],
+  exposedHeaders: ["Location"],
+}));
+app.use(express.json({ limit: "100kb" }));
+
+// Routes
+app.use("/api/v1", require("./routes/auth"));                // /auth/tokens, /me
+app.use("/api/v1/users", require("./routes/users"));
+app.use("/api/v1/roles", require("./routes/roles"));
+app.use("/api/v1/permissions", require("./routes/permissions"));
+
+// 404 cho endpoint không tồn tại
+app.use((req, res) => fail(res, 404, "ENDPOINT_NOT_FOUND", `Không có endpoint ${req.method} ${req.path}.`));
+
+// Error handler chung
+app.use((err, req, res, next) => {
+  if (err instanceof HttpError) return fail(res, err.status, err.code, err.message, err.details);
+  if (err.type === "entity.parse.failed") return fail(res, 400, "MALFORMED_JSON", "Body không phải JSON hợp lệ.");
+  if (err.name === "ValidationError") {
+    const details = Object.values(err.errors).map((e) =>
+      detail(e.path, e.kind === "required" ? "REQUIRED" : "INVALID_VALUE", e.message));
+    return fail(res, 400, "VALIDATION_ERROR", "Dữ liệu đầu vào không hợp lệ.", details);
   }
-}
+  if (err.code === 11000) {
+    // TODO: xác định trường bị trùng từ err.keyPattern -> EMAIL_ALREADY_EXISTS / ROLE_CODE_EXISTS
+    if (err.keyPattern?.email)
+      return fail(res, 409, "EMAIL_ALREADY_EXISTS", "Email đã được sử dụng.");
 
-start();
+    if (err.keyPattern?.code)
+      return fail(res, 409, "ROLE_CODE_EXISTS", "Mã vai trò đã tồn tại.");
+
+    return fail(res, 409, "CONFLICT", "Dữ liệu bị trùng.");
+  }
+  console.error(err); // chi tiết chỉ ghi log phía server
+  fail(res, 500, "INTERNAL_ERROR", "Đã có lỗi phía server. Vui lòng thử lại sau.");
+});
+
+const PORT = Number(process.env.PORT || 3001);
+mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log("Connected to MongoDB");
+    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+  })
+  .catch((err) => {
+    console.error("MongoDB Error:", err.message);
+    process.exit(1);
+  });

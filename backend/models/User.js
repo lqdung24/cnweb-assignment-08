@@ -4,38 +4,30 @@ const userSchema = new mongoose.Schema(
   {
     email: {
       type: String,
-      required: [true, "Email không được để trống."],
+      required: [true, "Email không được để trống"],
       unique: true,
       trim: true,
       lowercase: true,
-      match: [/^\S+@\S+\.\S+$/, "Email không đúng định dạng."],
+      match: [/^\S+@\S+\.\S+$/, "Email không đúng định dạng"],
     },
     fullName: {
       type: String,
-      required: [true, "Họ tên không được để trống."],
+      required: [true, "Họ tên không được để trống"],
       trim: true,
-      minlength: [2, "Họ tên phải có ít nhất 2 ký tự."],
-      maxlength: [100, "Họ tên tối đa 100 ký tự."],
+      minlength: [2, "Họ tên phải có ít nhất 2 ký tự"],
+      maxlength: [100, "Họ tên tối đa 100 ký tự"],
     },
     phone: {
       type: String,
       default: null,
-      match: [/^\+[1-9]\d{7,14}$/, "Số điện thoại phải theo E.164, ví dụ +84912345678."],
+      match: [/^\+[1-9]\d{7,14}$/, "Số điện thoại theo định dạng E.164, ví dụ +84912345678"],
     },
-    passwordHash: { type: String, required: true, select: false },
+    passwordHash: { type: String, required: true, select: false }, // không bao giờ trả ra ngoài
     status: { type: String, enum: ["active", "locked", "deleted"], default: "active" },
-    roles: [{ type: mongoose.Schema.Types.ObjectId, ref: "Role" }],
+    roles: [{ type: mongoose.Schema.Types.ObjectId, ref: "Role" }], // quan hệ n:n User–Role
     lastLoginAt: { type: Date, default: null },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
-
-// select:false protects queries; this also protects newly created documents.
-userSchema.set("toJSON", {
-  transform(document, result) {
-    delete result.passwordHash;
-    return result;
-  },
-});
 
 module.exports = mongoose.model("User", userSchema);
