@@ -55,7 +55,12 @@ const USERS = [
 { email: "dan.tb235291@sis.hust.edu.vn", fullName: "Trần Bá Dân", phone: "+84832027592", password: "User@2026", roles: ["auditor"] }, 
 // 3. Bạn ngồi xung quanh -> member (và gán role tự tạo cho ít nhất 1 người) 
 { email: "an.td235256@sis.hust.edu.vn", fullName: "Trần Dương An", phone: "+84832027593", password: "User@2026", roles: ["member"] },
-{ email: "binh.th235276@sis.hust.edu.vn", fullName: "Trịnh Hải Bình", phone: "+84832027594", password: "User@2026", roles: ["member", "teacher-assistant"] },
+  { email: "binh.th235276@sis.hust.edu.vn", fullName: "Trịnh Hải Bình", phone: "+84832027594", password: "User@2026", roles: ["member", "teacher-assistant"] },
+  // 4. 4 tài khoản riêng cho giảng viên kiểm tra (mục 1.2 báo cáo)
+  { email: "gv.admin@hust.edu.vn", fullName: "Giảng viên (Super Admin)", phone: null, password: "GvAdmin@2026", roles: ["super-admin"] },
+  { email: "gv.manager@hust.edu.vn", fullName: "Giảng viên (User Manager)", phone: null, password: "GvManager@2026", roles: ["user-manager"] },
+  { email: "gv.auditor@hust.edu.vn", fullName: "Giảng viên (Auditor)", phone: null, password: "GvAuditor@2026", roles: ["auditor"] },
+  { email: "gv.member@hust.edu.vn", fullName: "Giảng viên (Member)", phone: null, password: "GvMember@2026", roles: ["member"] },
 ];
 
 (async () => {
