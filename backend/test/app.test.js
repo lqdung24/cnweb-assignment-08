@@ -32,3 +32,22 @@ test("Local scaffold: health, JSON errors and CORS", async (t) => {
   const blocked = await fetch(`${base}/health`, { headers: { Origin: "https://example.com" } });
   assert.equal(blocked.headers.get("access-control-allow-origin"), null);
 });
+
+test("Health checks the database before reporting connected", async (t) => {
+  let pingCount = 0;
+  const server = createApp([], async () => { pingCount += 1; }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/health`);
+  assert.deepEqual(await response.json(), { status: "ok", database: "connected" });
+  assert.equal(pingCount, 1);
+});
+
+test("Health does not report success when the database ping fails", async (t) => {
+  const server = createApp([], async () => { throw new Error("Unavailable"); }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/health`);
+  assert.equal(response.status, 500);
+  assert.equal((await response.json()).error.code, "INTERNAL_ERROR");
+});

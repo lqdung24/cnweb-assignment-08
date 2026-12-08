@@ -21,7 +21,7 @@
   <script src="./config.js"></script>
   <script>
     const API_BASE = window.RBAC_CONFIG.apiBase;
-    const api = axios.create({ baseURL: API_BASE, timeout: 10000 });
+    const api = axios.create({ baseURL: API_BASE, timeout: 90000 });
     const h = React.createElement;
 
     function App() {
@@ -35,8 +35,10 @@
             setStatus("Chưa cấu hình địa chỉ backend triển khai.");
             return;
           }
-          await api.get(new URL("/health", API_BASE).href);
-          setStatus("Kết nối frontend → backend thành công.");
+          const { data } = await api.get(new URL("/health", API_BASE).href);
+          setStatus(data.database === "connected"
+            ? "Kết nối frontend → backend → database thành công."
+            : "Backend đã phản hồi nhưng chưa xác nhận kết nối database.");
         } catch {
           setStatus("Không kết nối được máy chủ. Kiểm tra backend, mạng hoặc CORS.");
         } finally {
@@ -51,7 +53,7 @@
         h("p", null, "Chưa triển khai đăng nhập và các chức năng RBAC."),
         h("p", { role: "status" }, status),
         h("button", { onClick: checkBackend, disabled: isChecking },
-          isChecking ? "Đang kiểm tra…" : "Kiểm tra backend")
+          isChecking ? "Đang kiểm tra (Render Free có thể cần hơn 50 giây)…" : "Kiểm tra backend")
       );
     }
 

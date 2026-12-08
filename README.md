@@ -69,10 +69,11 @@ PDF quy định không dùng AI sinh toàn bộ bài; khung này chỉ chuẩn b
 - Cloudflare Pages Direct Upload: upload nội dung thư mục `frontend/`.
   Sửa nhánh production của `apiBase` trong `frontend/config.js` thành
   `https://<render-service>.onrender.com/api/v1` sau khi có URL thật.
-  Hiện để trống, nên landing page báo chưa cấu hình backend khi chạy online.
+  URL production hiện là `https://b9-rbac-api.onrender.com/api/v1`.
 - CORS tối thiểu nằm ở backend, cho phép `https://b9-rbac.pages.dev`;
   nếu URL Pages thực tế khác, cập nhật `CORS_ORIGINS` tương ứng.
 
 Trạng thái ban đầu chỉ có landing page, không đăng nhập/CRUD.
-Health endpoint hiện chỉ xác nhận HTTP service; backend chỉ bắt đầu nghe
-sau khi kết nối MongoDB thành công, nhưng health chưa ping database mỗi request.
+Health endpoint ping MongoDB mỗi request và trả `database: "connected"` khi
+thành công. Backend chỉ bắt đầu nghe sau khi kết nối MongoDB thành công.
+Frontend chờ tối đa 90 giây để tính đến cold start của Render Free.

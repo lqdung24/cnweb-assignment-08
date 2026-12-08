@@ -16,7 +16,10 @@ async function start() {
     await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
     const origins = (process.env.CORS_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean);
     const host = process.env.HOST || "127.0.0.1";
-    const server = createApp(origins).listen(port, host, () => {
+    const app = createApp(origins, async () => {
+      await mongoose.connection.db.admin().ping();
+    });
+    const server = app.listen(port, host, () => {
       console.info(`Backend: http://localhost:${port} (MongoDB connected)`);
     });
     server.on("error", async () => {

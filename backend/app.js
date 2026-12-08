@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 
-function createApp(allowedOrigins = []) {
+function createApp(allowedOrigins = [], checkDatabase = null) {
   const app = express();
   app.disable("x-powered-by");
   app.use(cors({
@@ -13,7 +13,10 @@ function createApp(allowedOrigins = []) {
   app.use(express.json({ limit: "100kb" }));
 
   // Infrastructure only; exercise endpoints will be mounted under /api/v1.
-  app.get("/health", (req, res) => res.json({ status: "ok" }));
+  app.get("/health", async (req, res) => {
+    if (checkDatabase) await checkDatabase();
+    res.json({ status: "ok", ...(checkDatabase ? { database: "connected" } : {}) });
+  });
   app.use((req, res) => res.status(404).json({
     error: { code: "ENDPOINT_NOT_FOUND", message: "Endpoint không tồn tại." },
   }));
