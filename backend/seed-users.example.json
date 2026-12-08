@@ -1,6 +1,0 @@
-[
-  {"email":"<MSSV>@sis.hust.edu.vn","fullName":"<Họ tên của bạn>","phone":null,"roles":["super-admin"],"passwordEnv":"SEED_ADMIN_PASSWORD"},
-  {"email":"<Email thành viên quản lý>","fullName":"<Họ tên thành viên nhóm>","phone":null,"roles":["user-manager"],"passwordEnv":"SEED_MANAGER_PASSWORD"},
-  {"email":"<Email thành viên kiểm toán>","fullName":"<Họ tên thành viên nhóm>","phone":null,"roles":["auditor"],"passwordEnv":"SEED_AUDITOR_PASSWORD"},
-  {"email":"<Email bạn cùng lớp>","fullName":"<Họ tên bạn cùng lớp>","phone":null,"roles":["member","custom-role"],"passwordEnv":"SEED_MEMBER_PASSWORD"}
-]
