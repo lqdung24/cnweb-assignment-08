@@ -10,7 +10,9 @@
     "dev:backend": "npm run dev --workspace backend",
     "dev:frontend": "npm run dev --workspace frontend",
     "check": "npm run check --workspace backend",
-    "test": "npm test --workspace backend"
+    "test": "npm test --workspace backend",
+    "test:integration": "npm run test:integration --workspace backend",
+    "postman:generate": "node scripts/generate-postman.js"
   },
   "engines": {
     "node": ">=22"
